@@ -111,7 +111,6 @@ function App() {
     setDistractionInput('')
   }
 
-  // 1-Tap Paste: Grabs text/links on mobile & desktop, plus images on desktop
   async function pasteFromClipboard() {
     try {
       if (navigator.clipboard?.read) {
@@ -142,10 +141,10 @@ function App() {
       if (text.trim()) {
         addTextToParkingLot(text)
       } else {
-        triggerFlash('Clipboard empty — use + Image for photos')
+        triggerFlash('Clipboard empty — use Upload Image for photos')
       }
     } catch {
-      triggerFlash('Clipboard blocked — use + Image for photos')
+      triggerFlash('Clipboard blocked — use Upload Image for photos')
     }
   }
 
@@ -206,7 +205,7 @@ function App() {
             onClick={() => fileInputRef.current?.click()}
             style={{ flex: 1 }}
           >
-            + Image
+            Upload Image
           </button>
         </div>
         <input
