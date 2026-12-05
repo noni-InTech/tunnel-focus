@@ -10,6 +10,7 @@ export default defineConfig({
       manifest: {
         name: 'Tunnel Focus',
         short_name: 'Focus',
+        start_url: '/',
         description: 'Single-target focus & distraction parking lot',
         theme_color: '#0a0a0c',
         background_color: '#0a0a0c',
