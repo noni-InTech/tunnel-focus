@@ -1,16 +1,30 @@
-# React + Vite
+# Tunnel Focus
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+![Build Status](https://img.shields.io/badge/build-passing-10b981?style=flat-square)
+![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.0.0-zinc?style=flat-square)
+![PWA](https://img.shields.io/badge/PWA-installable-8b5cf6?style=flat-square)
 
-Currently, two official plugins are available:
+A zero-clutter, offline-first Progressive Web App (PWA) that locks you onto one active task while capturing distracting thoughts, links, and images into a hidden parking lot until your session ends.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Key Features
 
-## React Compiler
+- **Single-Target Lock:** Displays only your current active task in high-contrast typography—hiding your backlog while you work.
+- **Hidden Distraction Parking Lot:** Dump random thoughts, URLs, or images mid-session without seeing the list until you click **End Session / Review Parking Lot**.
+- **Smart Auto-Tagging & Media Support:** Automatically classifies inputs as `[LINK]`, `[THOUGHT]`, or `[IMAGE]`, with client-side canvas compression for screenshots and gallery uploads.
+- **1-Tap Clipboard & Desktop Shortcuts:** Supports 1-tap clipboard paste on mobile/desktop, global `Ctrl + V` image pasting on desktop, and a cross-platform **Upload Image** picker.
+- **Fullscreen Shield Mode:** Uses the Fullscreen API to hide browser bars and status bar notification triggers during deep work blocks.
+- **Local-First Persistence:** Stores tasks and parked items in `localStorage` with service worker caching for instant offline loading.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Prerequisites
 
-## Expanding the ESLint configuration
+- **Node.js** (v18 or higher)
+- **npm** (v9 or higher)
+- A modern browser (Chrome, Edge, Safari, or Firefox)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Installation & Local Setup
+
+1. **Clone the repository:**
+   ```bash
+   git clone [https://github.com/noni-InTech/tunnel-focus.git](https://github.com/noni-InTech/tunnel-focus.git)
+   cd tunnel-focus
