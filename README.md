@@ -28,3 +28,52 @@ A zero-clutter, offline-first Progressive Web App (PWA) that locks you onto one 
    ```bash
    git clone [https://github.com/noni-InTech/tunnel-focus.git](https://github.com/noni-InTech/tunnel-focus.git)
    cd tunnel-focus
+
+## Installation & Local Setup
+
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+
+2. **Start the local development server:**
+   ```bash
+   npm run dev
+   ```
+   *(To test on your phone over local Wi-Fi, run `npm run dev -- --host`.)*
+
+3. **Build for production:**
+   ```bash
+   npm run build
+   ```
+
+## Basic Usage
+
+1. **Lock In a Task:** Enter the single task you are working on and click **Lock In**.
+2. **Park Distractions:** Whenever a stray thought, link, or screenshot interrupts your flow:
+   - Type or paste it into the **Park a distraction** field and press `Enter`.
+   - Click **1-Tap Paste** to capture clipboard text/links immediately.
+   - Press `Ctrl + V` anywhere on desktop or click **Upload Image** to save and compress an image.
+3. **Shield Mode:** Click **Toggle Shield Mode** in the top-right corner to enter distraction-free fullscreen mode.
+4. **Review Session:** Click **End Session / Review Parking Lot** to reveal everything you captured, open saved links, and mark items **Done**.
+
+## Installing as a Mobile App (PWA)
+
+1. Open the live deployment ([tunnel-focus.vercel.app](https://tunnel-focus.vercel.app)) in **Google Chrome** on Android (or Safari on iOS).
+2. Tap the browser menu (**⋮** on Android / **Share** on iOS) and select **Add to Home screen** → **Install**.
+
+## Tech Stack
+
+- **Frontend:** React, Vite, Vanilla CSS
+- **PWA & Offline:** `vite-plugin-pwa`, Web App Manifest, Service Workers
+- **Browser APIs:** Clipboard API, Fullscreen API, HTML5 Canvas, `localStorage`
+- **Deployment:** Vercel
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
+
+
+
+
