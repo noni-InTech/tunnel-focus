@@ -26,9 +26,28 @@ function App() {
     }
   }, [parkingLot])
 
+  // Global Ctrl+V listener for desktop screenshots
+  useEffect(() => {
+    const handleGlobalPaste = (e) => {
+      if (document.activeElement?.tagName === 'INPUT') return
+      const items = e.clipboardData?.items
+      if (!items) return
+
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          const blob = item.getAsFile()
+          if (blob) compressAndParkImage(blob)
+          return
+        }
+      }
+    }
+    window.addEventListener('paste', handleGlobalPaste)
+    return () => window.removeEventListener('paste', handleGlobalPaste)
+  }, [])
+
   function triggerFlash(msg) {
     setFlashMsg(msg)
-    setTimeout(() => setFlashMsg(''), 1800)
+    setTimeout(() => setFlashMsg(''), 1600)
   }
 
   function addTextToParkingLot(rawText) {
@@ -69,34 +88,12 @@ function App() {
     img.src = url
   }
 
-  // Works on Android Gboard when tapping a copied image on the keyboard bar
-  function handleInputPaste(e) {
-    const files = e.clipboardData?.files
-    if (files && files.length > 0 && files[0].type.startsWith('image/')) {
-      e.preventDefault()
-      compressAndParkImage(files[0])
-      return
-    }
-
-    const items = e.clipboardData?.items
-    if (items) {
-      for (const item of items) {
-        if (item.type.startsWith('image/')) {
-          e.preventDefault()
-          const blob = item.getAsFile()
-          if (blob) compressAndParkImage(blob)
-          return
-        }
-      }
-    }
-  }
-
   function handleFileUpload(e) {
     const file = e.target.files?.[0]
     if (file && file.type.startsWith('image/')) {
       compressAndParkImage(file)
     }
-    e.target.value = '' // Reset so the same file can be selected again if needed
+    e.target.value = ''
   }
 
   function startTask(event) {
@@ -114,7 +111,7 @@ function App() {
     setDistractionInput('')
   }
 
-  // 1-Tap Paste: Tries image read on Desktop, falls back cleanly to text on Android
+  // 1-Tap Paste: Grabs text/links on mobile & desktop, plus images on desktop
   async function pasteFromClipboard() {
     try {
       if (navigator.clipboard?.read) {
@@ -137,7 +134,7 @@ function App() {
         }
       }
     } catch {
-      // Android Chrome throws here when Gboard holds an image — fall through to readText
+      // Fallback to readText when binary clipboard read isn't supported
     }
 
     try {
@@ -145,10 +142,10 @@ function App() {
       if (text.trim()) {
         addTextToParkingLot(text)
       } else {
-        triggerFlash('Tap input box & tap image on Gboard, or use + Image')
+        triggerFlash('Clipboard empty — use + Image for photos')
       }
     } catch {
-      triggerFlash('Tap input box & paste from Gboard, or use + Image')
+      triggerFlash('Clipboard blocked — use + Image for photos')
     }
   }
 
@@ -198,8 +195,7 @@ function App() {
           id="distraction"
           value={distractionInput}
           onChange={(e) => setDistractionInput(e.target.value)}
-          onPaste={handleInputPaste}
-          placeholder="Dump thought, URL, or paste image..."
+          placeholder="Dump thought or URL & press Enter..."
         />
         <div style={{ display: 'flex', gap: '0.5rem' }}>
           <button type="button" onClick={pasteFromClipboard} style={{ flex: 1 }}>
