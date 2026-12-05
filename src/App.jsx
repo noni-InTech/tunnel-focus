@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 function App() {
   const [activeTask, setActiveTask] = useState(() => {
@@ -12,6 +12,7 @@ function App() {
   const [distractionInput, setDistractionInput] = useState('')
   const [isReviewing, setIsReviewing] = useState(false)
   const [flashMsg, setFlashMsg] = useState('')
+  const fileInputRef = useRef(null)
 
   useEffect(() => {
     localStorage.setItem('tf_activeTask', activeTask)
@@ -25,28 +26,9 @@ function App() {
     }
   }, [parkingLot])
 
-  // Global Ctrl+V listener so you can paste screenshots without clicking a box
-  useEffect(() => {
-    const handleGlobalPaste = (e) => {
-      if (document.activeElement.tagName === 'INPUT') return
-      const items = e.clipboardData?.items
-      if (!items) return
-
-      for (const item of items) {
-        if (item.type.startsWith('image/')) {
-          const blob = item.getAsFile()
-          if (blob) compressAndParkImage(blob)
-          return
-        }
-      }
-    }
-    window.addEventListener('paste', handleGlobalPaste)
-    return () => window.removeEventListener('paste', handleGlobalPaste)
-  }, [])
-
   function triggerFlash(msg) {
     setFlashMsg(msg)
-    setTimeout(() => setFlashMsg(''), 1500)
+    setTimeout(() => setFlashMsg(''), 1800)
   }
 
   function addTextToParkingLot(rawText) {
@@ -62,7 +44,6 @@ function App() {
     triggerFlash(isLink ? 'Link parked!' : 'Thought parked!')
   }
 
-  // Compresses pasted image to a lightweight JPEG Data URL so localStorage stays happy
   function compressAndParkImage(blob) {
     const img = new Image()
     const url = URL.createObjectURL(blob)
@@ -88,6 +69,36 @@ function App() {
     img.src = url
   }
 
+  // Works on Android Gboard when tapping a copied image on the keyboard bar
+  function handleInputPaste(e) {
+    const files = e.clipboardData?.files
+    if (files && files.length > 0 && files[0].type.startsWith('image/')) {
+      e.preventDefault()
+      compressAndParkImage(files[0])
+      return
+    }
+
+    const items = e.clipboardData?.items
+    if (items) {
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          e.preventDefault()
+          const blob = item.getAsFile()
+          if (blob) compressAndParkImage(blob)
+          return
+        }
+      }
+    }
+  }
+
+  function handleFileUpload(e) {
+    const file = e.target.files?.[0]
+    if (file && file.type.startsWith('image/')) {
+      compressAndParkImage(file)
+    }
+    e.target.value = '' // Reset so the same file can be selected again if needed
+  }
+
   function startTask(event) {
     event.preventDefault()
     const task = taskInput.trim()
@@ -103,36 +114,41 @@ function App() {
     setDistractionInput('')
   }
 
-  // Upgraded 1-Tap Paste: checks for Images first, then falls back to Text/Links
+  // 1-Tap Paste: Tries image read on Desktop, falls back cleanly to text on Android
   async function pasteFromClipboard() {
     try {
-      const clipboardItems = await navigator.clipboard.read()
-      for (const item of clipboardItems) {
-        const imageType = item.types.find((t) => t.startsWith('image/'))
-        if (imageType) {
-          const blob = await item.getType(imageType)
-          compressAndParkImage(blob)
-          return
-        }
-        if (item.types.includes('text/plain')) {
-          const blob = await item.getType('text/plain')
-          const text = await blob.text()
-          if (text.trim()) {
-            addTextToParkingLot(text)
+      if (navigator.clipboard?.read) {
+        const clipboardItems = await navigator.clipboard.read()
+        for (const item of clipboardItems) {
+          const imageType = item.types.find((t) => t.startsWith('image/'))
+          if (imageType) {
+            const blob = await item.getType(imageType)
+            compressAndParkImage(blob)
             return
+          }
+          if (item.types.includes('text/plain')) {
+            const blob = await item.getType('text/plain')
+            const text = await blob.text()
+            if (text.trim()) {
+              addTextToParkingLot(text)
+              return
+            }
           }
         }
       }
-      triggerFlash('Clipboard empty')
     } catch {
-      // Fallback for browsers that restrict navigator.clipboard.read()
-      try {
-        const text = await navigator.clipboard.readText()
-        if (text.trim()) addTextToParkingLot(text)
-        else triggerFlash('Clipboard empty')
-      } catch {
-        triggerFlash('Clipboard permission blocked')
+      // Android Chrome throws here when Gboard holds an image — fall through to readText
+    }
+
+    try {
+      const text = await navigator.clipboard.readText()
+      if (text.trim()) {
+        addTextToParkingLot(text)
+      } else {
+        triggerFlash('Tap input box & tap image on Gboard, or use + Image')
       }
+    } catch {
+      triggerFlash('Tap input box & paste from Gboard, or use + Image')
     }
   }
 
@@ -182,11 +198,28 @@ function App() {
           id="distraction"
           value={distractionInput}
           onChange={(e) => setDistractionInput(e.target.value)}
-          placeholder="Dump thought, URL, or Ctrl+V image..."
+          onPaste={handleInputPaste}
+          placeholder="Dump thought, URL, or paste image..."
         />
-        <button type="button" onClick={pasteFromClipboard}>
-          1-Tap Paste
-        </button>
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <button type="button" onClick={pasteFromClipboard} style={{ flex: 1 }}>
+            1-Tap Paste
+          </button>
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            style={{ flex: 1 }}
+          >
+            + Image
+          </button>
+        </div>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleFileUpload}
+          style={{ display: 'none' }}
+        />
       </form>
 
       {flashMsg && <p role="status">{flashMsg}</p>}
@@ -204,7 +237,6 @@ function App() {
           {parkingLot.length ? (
             <ul>
               {parkingLot.map((item) => {
-                // Backward-compatible with your existing saved items
                 const itemType = item.type || (item.isLink ? 'link' : 'thought')
                 const itemContent = item.content || item.text
 
